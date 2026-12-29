@@ -1,0 +1,16 @@
+services:
+  budget:
+    image: ghcr.io/jezzabronz/household-budget:1.0.0
+    user: "${BUDGET_UID:-1000}:${BUDGET_GID:-1000}"
+    environment:
+      BUDGET_NAME: ${BUDGET_NAME:-Budget}
+      BUDGET_PIN: ${BUDGET_PIN:-}
+      BUDGET_TRUST_PROXY: ${BUDGET_TRUST_PROXY:-}
+      BUDGET_PASSWORD: ${BUDGET_PASSWORD:-}
+      BUDGET_NO_PASSWORD: ${BUDGET_NO_PASSWORD:-}
+      TZ: ${TZ:-UTC}
+    ports:
+      - "${BUDGET_PORT:-8099}:8099"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

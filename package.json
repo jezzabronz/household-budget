@@ -1,0 +1,10 @@
+{
+  "name": "household-budget",
+  "private": true,
+  "scripts": {
+    "test": "tests/run.sh"
+  },
+  "devDependencies": {
+    "playwright-core": "1.47.2"
+  }
+}

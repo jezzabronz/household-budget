@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mortgage</title>
+<!--app-->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfeeea,#061a1c);--card:light-dark(#fff,#0e2b2e);--ink:light-dark(#0c2b2d,#e9f6f3);--dim:light-dark(#47666a,#9fbfbd);--line:light-dark(#d6e4e1,#21464a);--soft:light-dark(#eef6f4,#163a3e);--fill:light-dark(#0b7f80,#3cc4b6);--hot:light-dark(#b93a1c,#ff9b7a);--good:light-dark(#0a7a3c,#5fd893);--btn:light-dark(#0b5358,#ffd04f);--btnink:light-dark(#fff,#132a2b);--sun:#ffd04f;--base:light-dark(#8a9ea0,#6f8a8c);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip;padding-bottom:60px}
+h1,h2,h3,.big{font-family:Outfit,"Segoe UI Semibold","Segoe UI",system-ui,sans-serif;font-weight:700;margin:0}
+h2{font-size:1.375rem;letter-spacing:-.01em}h3{font-size:1.125rem}
+.wrap{max-width:1120px;margin:auto;padding:0 18px}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:600}
+button:hover{background:var(--soft)}
+button.go{background:var(--btn);color:var(--btnink);border-color:transparent}
+button.link{border:0;background:none;padding:4px 6px;color:var(--fill);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+button.x{border:0;background:none;padding:4px 8px;color:var(--dim);font-size:1.25rem;line-height:1}
+button.x:hover{color:var(--hot)}
+input,select{background:light-dark(#f7fbfa,#0a2124);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--fill) 55%,transparent);outline-offset:1px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--fill)}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--fill)}
+label{display:grid;gap:3px;font-size:0.8125rem;color:var(--dim);font-weight:600}
+label.tick{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:0.9375rem}
+.money{display:flex;align-items:center;gap:6px}.money:before{content:var(--cur,"$");color:var(--dim);font-size:0.9375rem}
+.pct{position:relative}.pct input{padding-right:26px}.pct:after{content:"%";position:absolute;right:10px;bottom:8px;color:var(--dim);font-size:0.9375rem}
+.num{font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}.small{font-size:0.875rem}.good{color:var(--good)}.hot{color:var(--hot)}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 1px 2px #0b2b2d14,0 10px 28px #0b2b2d14}
+.card+.card,.grid2+.card,.card+.grid2{margin-top:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.dot{display:inline-block;width:14px;height:14px;border-radius:5px;background:var(--c);flex:none;vertical-align:-2px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+/* hero */
+.band{position:relative;background:linear-gradient(165deg,#0a4950,#0c6d6c 62%,#128a80);color:#fff;padding:18px 0 96px;overflow:hidden}
+.band.win{background:linear-gradient(165deg,#0a4950,#0b6a55 55%,#1a8a4a)}
+.band nav{display:flex;gap:6px;align-items:center;margin-bottom:22px}
+.band nav a{color:#fff;text-decoration:none;padding:6px 14px;border-radius:20px;font-weight:600;background:#ffffff1c}
+.band nav a:hover{background:#ffffff33}.band nav a[aria-current]{background:var(--sun);color:#132a2b}
+.band h1{font-size:1.25rem;font-weight:600;opacity:.9}
+.big{font-size:clamp(3.25rem,9vw,6.5rem);color:var(--sun);line-height:1.05;margin:2px 0 6px;letter-spacing:-.02em}
+.band .sub{font-size:1.125rem;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:#ffffff22;border-radius:20px;padding:6px 14px;font-weight:600}
+.chip.hi{background:var(--sun);color:#132a2b}
+.sea{position:absolute;inset:auto 0 0;width:100%;height:150px;opacity:.5}
+.lift{position:relative;z-index:2;margin-top:-64px}
+/* what if */
+.split{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(110px,.8fr) minmax(140px,1.3fr) minmax(130px,.8fr) minmax(150px,1fr);gap:12px;align-items:end;padding:14px 0;border-bottom:1px solid var(--line)}
+.split:last-of-type{border-bottom:0}
+.split .who{align-self:center}.split .who b{display:block;font-size:1.0625rem}
+.split .out{align-self:center;font-size:0.875rem}
+.split.off{opacity:.45}
+.lump{display:grid;grid-template-columns:150px minmax(120px,1fr) 130px minmax(120px,1.4fr) auto auto;gap:10px;align-items:end;padding:8px 0}
+.compare{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 18px;align-items:baseline;margin-top:6px}
+.compare>b{font-size:0.8125rem;color:var(--dim);font-weight:600}
+.compare .v{font-size:1.25rem;font-weight:700;font-family:Outfit,"Segoe UI Semibold",system-ui,sans-serif}
+.tip{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:0.875rem;margin-top:14px}
+/* loans editor */
+.loan{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.loan .head{margin-bottom:8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.chg{display:grid;grid-template-columns:150px 110px minmax(150px,1fr) auto;gap:10px;align-items:end;margin-top:8px}
+.note{font-size:0.875rem;color:var(--dim);margin:8px 0 0}
+.warn{font-size:0.875rem;color:var(--hot);margin:8px 0 0;font-weight:600}
+/* chart */
+.chartbox{position:relative}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.chartbox text{fill:var(--dim);font-size:12px;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+.grid line{stroke:var(--line)}
+.tipbox{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:0.875rem;box-shadow:0 8px 20px #0003;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:0.875rem;margin:0 0 8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--c)}
+.legend i.dash{border-top-style:dashed}
+.bar{display:flex;gap:2px;height:30px;border-radius:10px;overflow:hidden;margin:10px 0 6px}
+.bar span{background:var(--c)}
+/* table */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:0.9375rem}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:0.8125rem;color:var(--dim);font-weight:600;position:sticky;top:0;background:var(--card)}
+tr.now td{background:var(--soft)}
+#net{position:fixed;inset:0 0 auto;z-index:8;background:#a63b1d;color:#fff;padding:10px 18px;text-align:center;font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:#0c2b2d;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(560px,92vw);box-shadow:0 10px 30px #0005}
+@media (max-width:900px){
+ .grid2{grid-template-columns:minmax(0,1fr)}
+ .split{grid-template-columns:1fr 1fr}.split .who,.split .out{grid-column:1/-1}
+ .lump{grid-template-columns:1fr 1fr}.lump .wide{grid-column:1/-1}
+ .chg{grid-template-columns:1fr 1fr}
+ .compare{grid-template-columns:auto 1fr 1fr}
+}
+/* Follow the phone's text size setting. */
+@supports(font:-apple-system-body){@media(pointer:coarse){html{font:-apple-system-body}}}
+#nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);box-shadow:0 -8px 24px #0b2b2d14;padding-bottom:env(safe-area-inset-bottom,0)}
+#nav div{display:flex;max-width:760px;margin:auto;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+#nav a{flex:1;min-width:0;display:grid;justify-items:center;align-content:center;gap:1px;min-height:66px;font-size:min(.875rem,18px);font-weight:600;color:var(--dim);text-decoration:none}#nav a:hover,#nav a[aria-current]{color:var(--fill)}
+#nav svg{width:24px;height:24px;box-sizing:content-box;padding:2px 14px;border-radius:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#nav a[aria-current] svg{background:light-dark(#cfe9e4,#1b4d50)}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.wrap{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+input,select{font-size:max(16px,1rem);font-weight:400}.money:before,.pct:after{bottom:auto}.pct{display:flex;align-items:center}
+#nav .phone{display:none}
+@media(max-width:760px){#nav .phone{display:grid}#nav .wide{display:none}}
+@media(max-width:480px){#nav a{font-size:min(.8125rem,16px)}#nav svg{padding-inline:8px}.card{padding:18px 16px}.loan{padding:14px 12px}#stand{overflow-x:auto}#stand table{font-size:.875rem}#stand th,#stand td{padding:8px 4px}#stand td:first-child{white-space:normal}}
+@media(max-width:900px),(pointer:coarse){input:not([type=checkbox]),select,button{min-height:44px}button.x{min-width:44px}label.tick{min-height:44px}input[type=checkbox]{width:24px;height:24px;flex:none}input[type=range]{height:44px}.fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}}
+</style></head>
+<body>
+<div id="net" role="alert" hidden></div>
+<main id="main"><div class="band"><div class="wrap"><h1>Loading your mortgage…</h1></div></div></main>
+<nav id="nav" aria-label="Main"><div><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Home</span></a><a href="./#Bills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6"/></svg><span>Bills</span></a><a href="./#Funds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3H7zM8 6c-3 2-3 4-3 6v6a3 3 0 003 3h8a3 3 0 003-3v-6c0-2 0-4-3-6M5 13h14"/></svg><span>Funds</span></a><a href="./#Log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6v.1M4.500 12v.1M4.500 18v.1"/></svg><span>Log</span></a><a class="wide" href="./#Weekly"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span id="nw">Weekly</span></a><a class="wide" href="./#Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M18 7h2M4 17h2M12 17h8M15 4.500v5M9 14.500v5"/></svg><span>Settings</span></a><a class="wide" href="mortgage" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.5V21h14V9.5M14 12.5h-3a1.5 1.5 0 000 3h2a1.5 1.5 0 010 3h-3M12 11v1.5M12 18.5V20"/></svg><span>Mortgage</span></a><a class="phone" href="./#More" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></a></div></nav>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+/* ---------- Dates as whole days (UTC) ---------- */
+const DAY=864e5;
+const day=s=>{const[y,m,d]=String(s).split('-').map(Number);return Date.UTC(y,m-1,d)/DAY};
+const iso=n=>new Date(n*DAY).toISOString().slice(0,10);
+const today=()=>{const t=new Date();return Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/DAY};
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(day(s));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=n=>{const t=new Date(n*DAY);return t.getUTCDate()+' '+MON[t.getUTCMonth()]+' '+t.getUTCFullYear()};
+const fm=n=>{const t=new Date(n*DAY);return MON[t.getUTCMonth()]+' '+t.getUTCFullYear()};
+const yearOf=n=>new Date(n*DAY).getUTCFullYear();
+function addMonths(n,k,dom){const t=new Date(n*DAY);let y=t.getUTCFullYear(),m=t.getUTCMonth()+k;y+=Math.floor(m/12);m=((m%12)+12)%12;const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return Date.UTC(y,m,Math.min(dom,last))/DAY}
+function span(a,b){/* whole months between two days, as "2 years 3 months" */let m=Math.round((b-a)/30.4375);if(m<=0)return'';const y=Math.floor(m/12);m%=12;return[y?y+(y>1?' years':' year'):'',m?m+(m>1?' months':' month'):''].filter(Boolean).join(' ')}
+
+/* ---------- Numbers ---------- */
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const num=v=>{const x=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(x)?x:0};
+let LOCALE=navigator.language,CURRENCY='NZD';
+const $$=(x,c=0,more)=>(x<0?'-':'')+Math.abs(x).toLocaleString(LOCALE,{style:'currency',currency:CURRENCY,currencyDisplay:'narrowSymbol',minimumFractionDigits:c,maximumFractionDigits:c,...more});
+const short=v=>$$(v,0,{notation:'compact',maximumFractionDigits:2});
+const $0=x=>$$(Math.round(x));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const FREQ={w:'Weekly',f:'Fortnightly',m:'Monthly'};
+const COL=i=>`var(--s${i%6+1})`;
+
+/* ---------- The model ---------- */
+let M=null;
+function blank(){return{asOf:iso(today()),splits:[],lumps:[]}}
+function clean(d){
+  if(!d||!Array.isArray(d.splits))d=blank();
+  const used=new Set;let top=0;for(const s of d.splits)if(Number.isInteger(s.id))top=Math.max(top,s.id);
+  const id=v=>{if(!Number.isInteger(v)||v<1||used.has(v))v=++top;used.add(v);return v};
+  const splits=d.splits.map(s=>({id:id(s.id),name:String(s.name||'Loan'),kind:s.kind==='rev'?'rev':'loan',on:s.on!==false,rate:num(s.rate),bal:num(s.bal),orig:num(s.orig),pay:num(s.pay),
+    limit:num(s.limit),reduce:num(s.reduce),freq:FREQ[s.freq]?s.freq:'f',anchor:okDate(s.anchor)?s.anchor:(okDate(d.asOf)?d.asOf:iso(today())),fixedUntil:okDate(s.fixedUntil)?s.fixedUntil:'',
+    extra:num(s.extra),extraFrom:okDate(s.extraFrom)?s.extraFrom:'',changes:(Array.isArray(s.changes)?s.changes:[]).map(c=>({date:okDate(c.date)?c.date:'',rate:num(c.rate),pay:c.pay===''||c.pay==null?'':num(c.pay)}))}));
+  let lt=0;const lumps=(Array.isArray(d.lumps)?d.lumps:[]).map(l=>({id:Number.isInteger(l.id)&&l.id>0?l.id:0,split:Number(l.split)||0,date:okDate(l.date)?l.date:'',amount:num(l.amount),note:String(l.note||''),on:l.on!==false}));
+  const lu=new Set;for(const l of lumps){if(!l.id||lu.has(l.id))l.id=0;lu.add(l.id);lt=Math.max(lt,l.id)}for(const l of lumps)if(!l.id)l.id=++lt;
+  return{asOf:okDate(d.asOf)?d.asOf:iso(today()),roll:d.roll===true,splits,lumps};
+}
+
+/* First payment date after `from`, then each one after it. */
+function payDates(s,from){
+  const a=day(s.anchor);
+  if(s.freq==='m'){const dom=new Date(a*DAY).getUTCDate();const fa=new Date(a*DAY),ff=new Date(from*DAY);let k=(ff.getUTCFullYear()-fa.getUTCFullYear())*12+ff.getUTCMonth()-fa.getUTCMonth()-1;while(addMonths(a,k,dom)<=from)k++;return()=>addMonths(a,k++,dom)}
+  const st=s.freq==='w'?7:14;let k=Math.floor((from-a)/st)+1;return()=>a+(k++)*st;
+}
+
+/* Run one loan forward from the balance date. Interest builds up day by day on what is owed and is charged
+   on each payment day, rounded to the cent: with fortnightly payments that is exactly
+   balance x rate / 365 x 14. A revolving loan's limit drops by the set amount each payment, and the payment
+   is the interest plus whatever is needed to stay under the new limit. */
+const PER={w:7,f:14,m:365/12};
+function sim(s,extras,over,steps){
+  const a0=day(M.asOf),rev=s.kind==='rev';
+  let bal=Math.max(0,s.bal),lim=rev?Math.max(0,s.limit||s.bal):0,rate=s.rate,pay=s.pay;
+  const ev=[];
+  for(const c of (over||s.changes))if(c.date&&day(c.date)>a0)ev.push({d:day(c.date),t:0,rate:c.rate,pay:c.pay===''?null:c.pay});
+  if(extras)for(const l of M.lumps)if(l.on&&l.split===s.id&&l.date&&l.amount>0&&day(l.date)>a0)ev.push({d:day(l.date),t:1,amt:l.amount});
+  ev.sort((x,y)=>x.d-y.d||x.t-y.t);
+  const ex=extras?Math.max(0,s.extra):0,exFrom=s.extraFrom?day(s.extraFrom):-1e9;
+  const next=payDates(s,a0),rows=[];let last=a0,acc=0,i=0,lump=0,end=null,freed=0;
+  for(let n=0;n<2400&&bal>0.004;n++){
+    const p=next();
+    while(i<ev.length&&ev[i].d<=p){const e=ev[i++];acc+=bal*rate/36500*(e.d-last);last=e.d;
+      if(e.t===0){rate=e.rate;if(e.pay!=null)pay=e.pay}else{const x=Math.min(bal,e.amt);bal=r2(bal-x);lump+=x}}
+    acc+=bal*rate/36500*(p-last);last=p;
+    const int=Math.max(0,r2(acc));acc=0;
+    let reg;if(rev){lim=Math.max(0,r2(lim-s.reduce));reg=int+Math.max(0,bal-lim)}else reg=pay;
+    reg=Math.max(0,Math.min(r2(reg),r2(bal+int)));
+    bal=r2(bal+int-reg);
+    const own=p>=exFrom?ex:0,moved=steps?r2(steps.reduce((a,t)=>p>=t.d?a+t.pd:a,0)*PER[s.freq]):0;
+    let x=0,roll=0;if(own>0&&bal>0){x=Math.min(own,bal);bal=r2(bal-x)}if(moved>0&&bal>0){roll=Math.min(moved,bal);bal=r2(bal-roll)}
+    rows.push({d:p,int,reg,x,roll,lump:r2(lump),bal,lim});lump=0;
+    if(bal<=0.004){bal=0;end=p;freed=((rev?s.reduce:pay)+own+moved)/PER[s.freq]}
+  }
+  return{s,rows,end,bal,freed,never:end===null};
+}
+/* Each included loan, run forward. With "roll" on, once a loan is paid off, what was going into it
+   (its payment plus any extra) goes into the highest-rate loan still owing, from its next payment on. */
+function runAll(extras){
+  let steps={},out,prev='';
+  for(let it=0;it<=M.splits.length+1;it++){
+    out={};for(const s of M.splits)out[s.id]=sim(s,extras,null,steps[s.id]);
+    if(!M.roll)break;
+    const ids=on(),rate=id=>M.splits.find(s=>s.id===id).rate,ns={};
+    for(const id of ids.filter(id=>out[id].end!==null).sort((a,b)=>out[a].end-out[b].end)){
+      const e=out[id].end,to=ids.filter(j=>j!==id&&(out[j].end===null||out[j].end>e)).sort((a,b)=>rate(b)-rate(a))[0];
+      if(to!==undefined&&out[id].freed>0)(ns[to]??=[]).push({d:e+1,pd:out[id].freed})}
+    const k=JSON.stringify(ns);if(k===prev)break;prev=k;steps=ns}
+  return out}
+const hasExtras=()=>M.splits.some(s=>s.on&&s.extra>0)||M.lumps.some(l=>l.on&&l.amount>0&&l.date&&M.splits.some(s=>s.id===l.split&&s.on));
+function sums(res,ids,from=-1e9,to=1e9){let int=0,paid=0;for(const id of ids)for(const r of res[id].rows)if(r.d>from&&r.d<=to){int+=r.int;paid+=r.reg+r.x+r.lump+r.roll}return{int,paid}}
+function balAt(res,id,d){const s=res[id].s;let b=s.bal;for(const r of res[id].rows){if(r.d>d)break;b=r.bal}return b}
+function finish(res,ids){let e=0;for(const id of ids){if(res[id].never)return null;e=Math.max(e,res[id].end||0)}return e}
+
+/* Payment that clears the loan by `target`, for a rate change (the bank's usual "same end date"). */
+function payToFinish(s,ci,target){
+  const ch=s.changes.map((c,k)=>k===ci?{...c}:c);
+  const ends=p=>{ch[ci].pay=p;const r=sim(s,false,ch);return r.end!==null&&r.end<=target};
+  let lo=0,hi=Math.max(100,s.pay)*4;
+  for(let k=0;k<20&&!ends(hi);k++)hi*=2;
+  for(let k=0;k<40;k++){const m=(lo+hi)/2;if(ends(m))hi=m;else lo=m}
+  return Math.ceil(hi);
+}
+
+/* ---------- Drawing ---------- */
+let base,scen,yearSplit='all',showFortnights=false;
+function on(){return M.splits.filter(s=>s.on).map(s=>s.id)}
+function render(){
+  const ac=document.activeElement?.dataset?.k;
+  $('#main').innerHTML=`
+<div class="band" id="band"><svg class="sea" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80c150-40 300 40 450 0s300-40 450 0 200 20 300 0v70H0z" fill="#ffffff14"/><path d="M0 110c200-30 350 30 550 0s400-30 650 0v40H0z" fill="#ffffff12"/></svg>
+ <div class="wrap" style="position:relative">
+  <div id="hero"></div>
+ </div></div>
+<div class="wrap lift">
+ <section class="card" aria-labelledby="wh">
+  <div class="head"><h2 id="wh">What if I paid more?</h2><span class="dim small" id="whsub"></span></div>
+  <div id="splits">${M.splits.map((s,k)=>`
+   <div class="split${s.on?'':' off'}">
+    <div class="who"><b><span class="dot" style="--c:${COL(k)}"></span> ${esc(s.name)}</b><span class="dim small">${s.rate}% · ${s.kind==='rev'?'revolving':FREQ[s.freq].toLowerCase()}</span></div>
+    <label>Extra each payment<span class="money"><input inputmode="decimal" data-k="s:${s.id}:extra" value="${s.extra||''}" placeholder="0" aria-label="Extra each payment on ${esc(s.name)}"></span></label>
+    <label>Slide to try<input type="range" min="0" max="${s.kind==='rev'?1000:2000}" step="10" data-k="s:${s.id}:extra" value="${Math.min(s.extra,s.kind==='rev'?1000:2000)}" aria-label="Extra each payment on ${esc(s.name)}"></label>
+    <label>Starting<input type="date" data-k="s:${s.id}:extraFrom" value="${s.extraFrom}" title="Leave empty to start from the next payment"></label>
+    <div class="out" data-o="res:${s.id}"></div>
+   </div>`).join('')}</div>
+  <h3 style="margin-top:18px">One-off payments</h3>
+  <div id="lumps">${M.lumps.map(l=>`
+   <div class="lump">
+    <label>Date<input type="date" data-k="l:${l.id}:date" value="${l.date}"></label>
+    <label>Paid into<select data-k="l:${l.id}:split">${M.splits.map(s=>`<option value="${s.id}"${s.id===l.split?' selected':''}>${esc(s.name)}</option>`).join('')}${M.splits.some(s=>s.id===l.split)?'':'<option selected value="0">Choose a loan</option>'}</select></label>
+    <label>Amount<span class="money"><input inputmode="decimal" data-k="l:${l.id}:amount" value="${l.amount||''}"></span></label>
+    <label class="wide">Note<input data-k="l:${l.id}:note" value="${esc(l.note)}" placeholder="e.g. tax refund"></label>
+    <label class="tick" title="Untick to see the result without it"><input type="checkbox" data-k="l:${l.id}:on"${l.on?' checked':''}> Count it</label>
+    <button class="x" data-do="dellump" data-id="${l.id}" aria-label="Remove this one-off payment">×</button>
+    <p class="warn" data-o="lw:${l.id}" style="grid-column:1/-1;margin:0" hidden></p>
+   </div>`).join('')||'<p class="dim small" style="margin:4px 0">None yet. Add a bonus, tax refund or savings you could put in.</p>'}</div>
+  <button data-do="addlump" style="margin-top:8px">+ Add a one-off payment</button>
+  <label class="tick" style="margin-top:16px"><input type="checkbox" data-k="roll"${M.roll?' checked':''}> When a loan is paid off, put what was going into it towards the highest-rate loan still owing</label>
+  <div id="cmp"></div>
+  <div class="tip" id="tip"></div>
+ </section>
+
+ <section class="card" aria-labelledby="ch">
+  <div class="head"><h2 id="ch">What you owe over time</h2></div>
+  <div id="legend" class="legend"></div>
+  <div class="chartbox" id="chart"></div>
+ </section>
+
+ <div class="grid2" style="margin-top:20px">
+  <section class="card" aria-labelledby="nx"><h2 id="nx">Next 12 months</h2><div id="next"></div></section>
+  <section class="card" aria-labelledby="bs"><h2 id="bs">Where each loan stands</h2><div id="stand"></div></section>
+ </div>
+
+ <section class="card" aria-labelledby="ln">
+  <div class="head"><h2 id="ln">Your loans</h2>
+   <label style="min-width:200px">Balances below are as at<input type="date" data-k="asOf" value="${M.asOf}"></label></div>
+  <p class="note" style="margin-top:0">Copy the balances from your bank app now and then, and set the date above to the day you copied them. Everything is worked out from there.</p>
+  <p class="warn" id="stale" hidden></p>
+  ${M.splits.map((s,k)=>loanEditor(s,k)).join('')}
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button data-do="addloan" data-kind="loan">+ Add a fixed or floating loan</button><button data-do="addloan" data-kind="rev">+ Add a revolving loan</button></div>
+ </section>
+
+ <section class="card" aria-labelledby="yy">
+  <div class="head"><h2 id="yy">Year by year</h2>
+   <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+    <label>Show<select id="ysplit"><option value="all">All included loans</option>${M.splits.map(s=>`<option value="${s.id}"${String(s.id)===yearSplit?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label class="tick"><input type="checkbox" id="yfort"${showFortnights?' checked':''}> Every payment</label>
+   </div></div>
+  <div class="tablewrap" id="years"></div>
+ </section>
+</div>`;
+  if(ac){const el=$(`[data-k="${ac}"]`);if(el)el.focus()}
+  paint();
+}
+function loanEditor(s,k){
+  const id=s.id,rev=s.kind==='rev',a0=day(M.asOf);
+  const f=(lab,key,val,kind='',extra='')=>`<label>${lab}<span class="${kind}"><input inputmode="decimal" data-k="s:${id}:${key}" value="${val??''}"${extra}></span></label>`;
+  return `<div class="loan" id="loan${id}">
+  <div class="head"><h3><span class="dot" style="--c:${COL(k)}"></span> <span data-o="name:${id}">${esc(s.name)}</span></h3>
+   <div style="display:flex;gap:12px;align-items:center"><label class="tick"><input type="checkbox" data-k="s:${id}:on"${s.on?' checked':''}> Include in totals</label><button class="link" data-do="delloan" data-id="${id}">Remove</button></div></div>
+  <div class="fields">
+   <label>Name<input data-k="s:${id}:name" value="${esc(s.name)}"></label>
+   ${f('Interest rate','rate',s.rate,'pct')}
+   ${rev?f('Amount drawn (owing)','bal',s.bal,'money')+f('Limit','limit',s.limit,'money')+f('Limit drops by, each payment','reduce',s.reduce,'money')
+        :f('Balance owing','bal',s.bal,'money')+f('Payment','pay',s.pay,'money')}
+   ${f('Original amount','orig',s.orig,'money')}
+   <label>How often<select data-k="s:${id}:freq">${Object.entries(FREQ).map(([v,t])=>`<option value="${v}"${v===s.freq?' selected':''}>${t}</option>`).join('')}</select></label>
+   <label>A payment date<input type="date" data-k="s:${id}:anchor" value="${s.anchor}" title="Any day a payment came out. Later dates follow on from it."></label>
+   ${rev?'':`<label>Fixed until<input type="date" data-k="s:${id}:fixedUntil" value="${s.fixedUntil}"></label>`}
+  </div>
+  <p class="note" data-o="info:${id}"></p>
+  <div>${s.changes.map((c,ci)=>`<div class="chg">
+    <label>Rate changes on<input type="date" data-k="c:${id}:${ci}:date" value="${c.date}"></label>
+    <label>New rate<span class="pct"><input inputmode="decimal" data-k="c:${id}:${ci}:rate" value="${c.rate}"></span></label>
+    ${rev?'<span></span>':`<label>New payment <span style="font-weight:400">(empty = same as before; "Same end date" works out what the bank would ask)</span><span style="display:flex;gap:6px"><span class="money" style="flex:1"><input inputmode="decimal" data-k="c:${id}:${ci}:pay" value="${c.pay}" placeholder="${s.pay}"></span><button type="button" data-do="calcpay" data-id="${id}" data-ci="${ci}">Same end date</button></span></label>`}
+    <button class="x" data-do="delchg" data-id="${id}" data-ci="${ci}" aria-label="Remove this rate change">×</button>
+    ${c.date&&day(c.date)<=a0?'<p class="warn" style="grid-column:1/-1;margin:0">This date is on or before your balance date, so it is ignored. Put the new rate in the Interest rate box above instead.</p>':''}
+   </div>`).join('')}
+   <button class="link" data-do="addchg" data-id="${id}" style="margin-top:6px">+ Add a rate change${rev?'':' (e.g. when it refixes)'}</button></div>
+ </div>`;
+}
+
+function paint(){
+  const ids=on(),has=hasExtras(),a0=day(M.asOf),t=today();
+  base=runAll(false);scen=has?runAll(true):base;
+  const fb=finish(base,ids),fs=finish(scen,ids);
+  const owe=ids.reduce((a,id)=>a+balAt(base,id,t),0);
+  const ib=sums(base,ids).int,is=sums(scen,ids).int;
+  /* hero */
+  const band=$('#band');band.classList.toggle('win',has&&is<ib-0.5);
+  const when=f=>f===null?'Never':fm(f);
+  $('#hero').innerHTML=ids.length?`<h1>${has?'Mortgage-free with your extra payments':'Mortgage-free'}</h1>
+   <div class="big">${when(fs)}</div>
+   <div class="sub">You owe about <b>${$0(owe)}</b> today${has?'':`, with <b>${$0(ib)}</b> of interest still to pay`}.</div>${held(ids)}
+   <div class="chips">${has?`<span class="chip hi">${$0(ib-is)} less interest</span>${fb&&fs&&fb>fs?`<span class="chip hi">${span(fs,fb)} sooner</span>`:''}<span class="chip">Without extras: ${when(fb)}</span>`:'<span class="chip">Try paying a bit extra below</span>'}</div>`
+   :'<h1>No loans included</h1><div class="sub">Add a loan below, or tick "Include in totals" on one.</div>';
+  /* per split results */
+  M.splits.forEach((s,k)=>{
+    const b=base[s.id],e=scen[s.id],el=$(`[data-o="res:${s.id}"]`);if(!el)return;
+    const ib1=sums(base,[s.id]).int,is1=sums(scen,[s.id]).int;
+    el.innerHTML=b.never?'<span class="hot">Payments don\'t cover the interest</span>':
+      (has&&(e.end!==b.end||Math.abs(ib1-is1)>0.5)?`<b class="good">Saves ${$0(ib1-is1)}</b><br>Done ${fm(e.end)}${b.end>e.end?`, ${span(e.end,b.end)} sooner`:''}`:`Done ${fm(b.end)}<br><span class="dim">${$0(ib1)} interest to go</span>`);
+  });
+  for(const l of M.lumps){const w=$(`[data-o="lw:${l.id}"]`);if(!w)continue;let m='';
+    if(!M.splits.some(s=>s.id===l.split))m='Choose which loan this goes into.';else if(!l.date)m='Add a date.';else if(day(l.date)<=a0)m='This is on or before your balance date, so it is not counted. If you already paid it, it is in the balance.';
+    w.textContent=m;w.hidden=!m}
+  /* comparison */
+  const cb=sums(base,ids),cs=sums(scen,ids);
+  $('#cmp').innerHTML=has?`<div class="compare" style="margin-top:18px">
+    <span></span><b>As it is</b><b>With your extras</b>
+    <span class="dim">Mortgage-free</span><span class="v">${when(fb)}</span><span class="v good">${when(fs)}</span>
+    <span class="dim">Interest still to pay</span><span class="v num">${$0(cb.int)}</span><span class="v num good">${$0(cs.int)}</span>
+    <span class="dim">Total you'll pay</span><span class="v num">${$0(cb.paid)}</span><span class="v num">${$0(cs.paid)}</span>
+   </div>`:'';
+  $('#whsub').textContent=has?'':'Results update as you type';
+  const best=[...M.splits].filter(s=>s.on).sort((a,b)=>b.rate-a.rate)[0];
+  $('#tip').innerHTML=best?`Extra payments save the most interest per year on your highest-rate loan: <b>${esc(best.name)}</b> at ${best.rate}%.${M.splits.some(s=>s.on&&s.kind==='rev')?' Money paid into a revolving loan can be drawn again, but it doesn\'t finish any sooner, because its limit still drops on the same schedule. Extra on a fixed or floating loan shortens that loan.':''} Banks usually limit how much extra you can pay on a fixed-rate loan before a break fee applies, so check yours first.`:'';
+  $('#tip').hidden=!best;
+  /* loan notes */
+  M.splits.forEach(s=>{
+    const el=$(`[data-o="info:${s.id}"]`);if(!el)return;const b=base[s.id],r0=b.rows[0],parts=[];
+    if(r0){parts.push(`Next payment ${fd(r0.d)}: ${$$(r0.reg+0,2)}, of which ${$$(r0.int,2)} is interest`);}
+    if(s.orig>0)parts.push(`${$0(s.orig-(s.kind==='rev'?(s.limit||s.bal):s.bal))} paid off since it started`);
+    if(s.kind!=='rev'&&s.fixedUntil&&day(s.fixedUntil)>a0&&!s.changes.some(c=>c.date&&day(c.date)>=day(s.fixedUntil)-31))
+      parts.push(`<span class="hot">Fixed until ${fd(day(s.fixedUntil))}. After that this assumes the same rate.</span> <button class="link" data-do="refix" data-id="${s.id}">Add the new rate</button>`);
+    if(b.never)parts.push('<span class="hot">At this payment the loan never gets paid off.</span>');
+    el.innerHTML=parts.join(' · ');
+    const nm=$(`[data-o="name:${s.id}"]`);if(nm)nm.textContent=s.name;
+  });
+  const age=t-a0;$('#stale').hidden=age<=45;$('#stale').textContent=age>45?`These balances are ${age} days old. Update them from your bank app for the best picture.`:'';
+  drawChart(ids,has);drawNext(ids,has);drawStand(has);drawYears(has);
+}
+
+function held(ids){
+  /* When one loan finishes long after the rest, it alone decides the date at the top: say so. */
+  const r=hasExtras()?scen:base,end=ids.map(id=>({id,e:r[id].end})).filter(x=>x.e!==null).sort((a,b)=>a.e-b.e);
+  if(end.length<2||end.length<ids.length)return'';
+  const last=end.at(-1),prev=end.at(-2);if(last.e-prev.e<365)return'';
+  const s=M.splits.find(x=>x.id===last.id);
+  return `<p class="sub" style="margin:12px 0 0;max-width:760px">This date is set by <b>${esc(s.name)}</b>, which runs until ${fm(last.e)}. Your other loans are paid off by ${fm(prev.e)}.${
+    M.roll?'':` <button class="chip hi" style="border:0;cursor:pointer;font:inherit;font-weight:600" data-do="roll">Put their payments into ${esc(s.name)} once they're done</button>`}</p>`;
+}
+function drawNext(ids,has){
+  const r=has?scen:base,t=today(),s=sums(r,ids,t,t+365);let x=0;for(const id of ids)for(const w of r[id].rows)if(w.d>t&&w.d<=t+365)x+=w.x+w.lump;
+  const cap=s.paid-s.int,tot=s.paid||1;
+  $('#next').innerHTML=`<p class="dim small" style="margin:6px 0 0">${has?'With your extra payments, you':'You'}'ll pay <b style="color:var(--ink)">${$0(s.paid)}</b> over the next year.</p>
+   <div class="bar" role="img" aria-label="${$0(s.int)} interest and ${$0(cap)} off the loans"><span style="--c:var(--hot);flex:${s.int/tot}"></span><span style="--c:var(--fill);flex:${cap/tot}"></span></div>
+   <div class="legend"><span><span class="dot" style="--c:var(--hot)"></span>Interest <b class="num">${$0(s.int)}</b></span><span><span class="dot" style="--c:var(--fill)"></span>Off the loans <b class="num">${$0(cap)}</b></span></div>
+   ${x>0?`<p class="note">That includes ${$0(x)} of extra payments.</p>`:''}`;
+}
+function drawStand(has){
+  const t=today(),r=has?scen:base;
+  $('#stand').innerHTML=`<table><thead><tr><th>Loan</th><th>Rate</th><th>Owe today</th><th>Paid off</th></tr></thead><tbody>${M.splits.map((s,k)=>{const e=r[s.id];return`<tr${s.on?'':' class="dim"'}><td><span class="dot" style="--c:${COL(k)}"></span> ${esc(s.name)}${s.on?'':' (not included)'}</td><td>${s.rate}%</td><td>${$0(balAt(base,s.id,t))}</td><td>${e.never?'Never':fm(e.end)}</td></tr>`}).join('')}</tbody></table>`;
+}
+
+function drawChart(ids,has){
+  const box=$('#chart'),a0=day(M.asOf);if(!ids.length){box.innerHTML='';$('#legend').innerHTML='';return}
+  const fb=finish(base,ids)??(a0+365*40),fs=finish(scen,ids)??fb;const d1=Math.max(fb,fs);
+  const pts=[];const ptr={b:{},s:{}};
+  const at=(res,key,id,d)=>{const rows=res[id].rows;let k=ptr[key][id]??-1;while(k+1<rows.length&&rows[k+1].d<=d)k++;ptr[key][id]=k;return k<0?res[id].s.bal:rows[k].bal};
+  for(let k=0;;k++){const d=Math.min(addMonths(a0,k,new Date(a0*DAY).getUTCDate()),d1);
+    pts.push({d,b:ids.reduce((a,id)=>a+at(base,'b',id,d),0),s:ids.reduce((a,id)=>a+at(scen,'s',id,d),0)});if(d>=d1)break}
+  const W=900,H=320,L=70,R=16,T=12,B=34,max=Math.max(...pts.map(p=>p.b))||1;
+  const step=[1e3,2e3,5e3,1e4,2e4,5e4,1e5,2e5,2.5e5,5e5,1e6,2e6].find(s=>max/s<=5)||1e6,top=Math.ceil(max/step)*step;
+  const X=d=>L+(d-a0)/(d1-a0||1)*(W-L-R),Y=v=>T+(1-v/top)*(H-T-B);
+  const line=k=>pts.map((p,i)=>(i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p[k]).toFixed(1)).join('');
+  let g='';for(let v=0;v<=top+1;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${short(v)}</text>`;
+  const y0=yearOf(a0),y1=yearOf(d1),ys=Math.max(1,Math.ceil((y1-y0)/8/5)*5)||5;let xl='';
+  for(let y=Math.ceil((y0+1)/ys)*ys;y<=y1;y+=ys){const d=Date.UTC(y,0,1)/DAY;xl+=`<text x="${X(d)}" y="${H-10}" text-anchor="middle">${y}</text><line x1="${X(d)}" x2="${X(d)}" y1="${H-B}" y2="${H-B+5}" stroke="var(--line)"/>`}
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Amount owed from ${fm(a0)} until ${fm(d1)}">
+   <g class="grid">${g}</g>${xl}
+   ${has?`<path d="${line('b')}" fill="none" stroke="var(--base)" stroke-width="2" stroke-dasharray="6 5"/>`:''}
+   <path d="${line(has?'s':'b')}" fill="none" stroke="var(--fill)" stroke-width="2.5"/>
+   <line id="cx" y1="${T}" y2="${H-B}" stroke="var(--dim)" stroke-width="1" visibility="hidden"/>
+   <circle id="cb" r="5" fill="var(--base)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>
+   <circle id="cs" r="5" fill="var(--fill)" stroke="var(--card)" stroke-width="2" visibility="hidden"/>
+   <rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/></svg><div class="tipbox" id="tipbox"></div>`;
+  $('#legend').innerHTML=has?`<span><i class="dash" style="--c:var(--base)"></i>As it is (done ${fm(fb)})</span><span><i style="--c:var(--fill)"></i>With your extras (done ${fm(fs)})</span>`:`<span><i style="--c:var(--fill)"></i>Total owed on included loans (done ${fm(fb)})</span>`;
+  const svg=box.querySelector('svg'),tip=$('#tipbox');
+  const move=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let best=pts[0];for(const p of pts)if(Math.abs(X(p.d)-x)<Math.abs(X(best.d)-x))best=p;
+    const cx=X(best.d);svg.querySelector('#cx').setAttribute('x1',cx);svg.querySelector('#cx').setAttribute('x2',cx);svg.querySelector('#cx').setAttribute('visibility','visible');
+    const cs=svg.querySelector('#cs'),cb=svg.querySelector('#cb');cs.setAttribute('cx',cx);cs.setAttribute('cy',Y(has?best.s:best.b));cs.setAttribute('visibility','visible');
+    if(has){cb.setAttribute('cx',cx);cb.setAttribute('cy',Y(best.b));cb.setAttribute('visibility','visible')}
+    tip.style.display='block';tip.style.left=(cx/W*r.width)+'px';tip.style.top=(Math.min(Y(best.b),Y(best.s))/H*r.height-10)+'px';
+    tip.innerHTML=`<b>${fm(best.d)}</b><br>${has?`As it is: <b class="num">${$0(best.b)}</b><br>With extras: <b class="num">${$0(best.s)}</b>`:`Owed: <b class="num">${$0(best.b)}</b>`}`};
+  const hide=()=>{tip.style.display='none';for(const k of['#cx','#cs','#cb'])svg.querySelector(k).setAttribute('visibility','hidden')};
+  const hit=svg.querySelector('#hit');hit.addEventListener('pointermove',move);hit.addEventListener('pointerleave',hide);hit.addEventListener('pointerdown',move);
+}
+
+function drawYears(has){
+  const ids=yearSplit==='all'?on():[Number(yearSplit)].filter(id=>base[id]),t=today();
+  if(!ids.length){$('#years').innerHTML='<p class="dim">No loans to show.</p>';return}
+  const r=has?scen:base,rows=new Map,key=d=>showFortnights?d:yearOf(d);
+  for(const id of ids)for(const w of r[id].rows){const k=key(w.d);const o=rows.get(k)||{k,d:w.d,int:0,paid:0,x:0};o.int+=w.int;o.paid+=w.reg+w.x+w.lump+w.roll;o.x+=w.x+w.lump;o.d=Math.max(o.d,w.d);rows.set(k,o)}
+  const list=[...rows.values()].sort((a,b)=>a.k-b.k);
+  const end=(res,d)=>ids.reduce((a,id)=>a+balAt(res,id,showFortnights?d:Date.UTC(yearOf(d),11,31)/DAY),0);
+  const nowKey=showFortnights?(list.find(o=>o.d>=t)||{}).k:yearOf(t);
+  $('#years').innerHTML=`<table><thead><tr><th>${showFortnights?'Payment date':'Year'}</th><th>You pay</th><th>Interest</th><th>Off the loan</th>${has?'<th>Of which extra</th>':''}<th>Owing at the end</th>${has?'<th>Owing without extras</th>':''}</tr></thead><tbody>${
+    list.map(o=>`<tr${o.k===nowKey?' class="now"':''}><td>${showFortnights?fd(o.d):o.k+(o.k===yearOf(day(M.asOf))?' (from '+fd(day(M.asOf))+')':'')}</td><td>${$0(o.paid)}</td><td>${$0(o.int)}</td><td>${$0(o.paid-o.int)}</td>${has?`<td>${o.x?$0(o.x):''}</td>`:''}<td>${$0(end(r,o.d))}</td>${has?`<td class="dim">${$0(end(base,o.d))}</td>`:''}</tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- Editing ---------- */
+function setVal(k,v,el){
+  if(k==='asOf'){if(okDate(v))M.asOf=v;return}
+  if(k==='roll'){M.roll=el.checked;return}
+  const p=k.split(':');
+  if(p[0]==='s'){const s=M.splits.find(x=>x.id===+p[1]);if(!s)return;const f=p[2];
+    if(f==='on')s.on=el.checked;else if(['name','freq'].includes(f))s[f]=v||s[f];else if(['anchor','fixedUntil','extraFrom'].includes(f)){if(f==='anchor'&&!okDate(v))return;s[f]=okDate(v)?v:''}else s[f]=Math.max(0,num(v))}
+  if(p[0]==='l'){const l=M.lumps.find(x=>x.id===+p[1]);if(!l)return;const f=p[2];
+    if(f==='on')l.on=el.checked;else if(f==='split')l.split=+v;else if(f==='date')l.date=okDate(v)?v:'';else if(f==='note')l.note=v;else l.amount=Math.max(0,num(v))}
+  if(p[0]==='c'){const s=M.splits.find(x=>x.id===+p[1]),c=s?.changes[+p[2]];if(!c)return;const f=p[3];
+    if(f==='date')c.date=okDate(v)?v:'';else if(f==='pay')c.pay=String(v).trim()===''?'':Math.max(0,num(v));else c.rate=Math.max(0,num(v))}
+}
+const STRUCT=/^(roll|s:\d+:(on|freq|name)|l:\d+:(on|split))$/;
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset?.k;if(!k)return;
+  setVal(k,el.value,el);
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==el&&o.type!=='checkbox')o.value=o.type==='range'?String(num(el.value)):el.type==='range'?String(num(el.value)||''):el.value});
+  if(el.type==='checkbox'||el.tagName==='SELECT')return;
+  clearTimeout(paintT);paintT=setTimeout(paint,el.type==='range'?0:150);save(800)});
+let paintT;
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.id==='ysplit'){yearSplit=el.value;return drawYears(hasExtras())}
+  if(el.id==='yfort'){showFortnights=el.checked;return drawYears(hasExtras())}
+  const k=el.dataset?.k;if(!k)return;setVal(k,el.value,el);save(300);
+  if(STRUCT.test(k)||/^c:|asOf|fixedUntil/.test(k))render();else paint()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const id=+b.dataset.id,s=M.splits.find(x=>x.id===id);
+  const act={
+    roll(){M.roll=true},
+    addlump(){const top=M.lumps.reduce((a,l)=>Math.max(a,l.id),0),best=[...M.splits].filter(x=>x.on).sort((a,b)=>b.rate-a.rate)[0];M.lumps.push({id:top+1,split:best?.id||M.splits[0]?.id||0,date:iso(today()+14),amount:0,note:'',on:true})},
+    dellump(){const l=M.lumps.find(x=>x.id===id);M.lumps=M.lumps.filter(x=>x.id!==id);toast('One-off payment removed.',()=>{M.lumps.push(l);M.lumps.sort((a,b)=>a.id-b.id)})},
+    addloan(){const top=M.splits.reduce((a,x)=>Math.max(a,x.id),0),rev=b.dataset.kind==='rev',a=M.splits[0];
+      M.splits.push({id:top+1,name:rev?'Revolving':'New loan',kind:rev?'rev':'loan',on:true,rate:5,bal:rev?50000:100000,orig:0,pay:rev?0:300,limit:rev?50000:0,reduce:0,freq:a?.freq||'f',anchor:a?.anchor||M.asOf,fixedUntil:'',extra:0,extraFrom:'',changes:[]});
+      setTimeout(()=>document.getElementById('loan'+(top+1))?.scrollIntoView({behavior:'smooth',block:'center'}))},
+    delloan(){if(!confirm(`Remove ${s.name} and its one-off payments?`))return;const k=M.splits.indexOf(s),ls=M.lumps.filter(l=>l.split===id);M.splits.splice(k,1);M.lumps=M.lumps.filter(l=>l.split!==id);
+      toast(s.name+' removed.',()=>{M.splits.splice(k,0,s);M.lumps.push(...ls)})},
+    addchg(){const last=s.changes.at(-1);s.changes.push({date:last?.date?iso(day(last.date)+365):(s.fixedUntil||iso(today()+90)),rate:s.rate,pay:''})},
+    refix(){s.changes.push({date:s.fixedUntil,rate:s.rate,pay:''});setTimeout(()=>{const el=document.querySelector(`[data-k="c:${id}:${s.changes.length-1}:rate"]`);el?.focus();el?.select()})},
+    delchg(){s.changes.splice(+b.dataset.ci,1)},
+    calcpay(){const ci=+b.dataset.ci,c=s.changes[ci];if(!c.date||day(c.date)<=day(M.asOf))return toast('Set the date of the rate change first.');
+      const target=sim({...s,changes:s.changes.filter((x,k)=>k<ci)},false).end;
+      if(target===null)return toast('This loan never gets paid off at its current payment, so there is no end date to keep.');
+      c.pay=payToFinish(s,ci,target);toast(`New payment ${$0(c.pay)} keeps it finishing in ${fm(target)}.`)}
+  }[b.dataset.do];
+  if(act){act();save(200);render()}});
+
+let toastT;function toast(m,undo,ms=7000){const t=$('#toast');t.innerHTML=esc(m)+(undo?' <button class="link" style="color:var(--sun)" id="undo">Undo</button>':'');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,ms);
+  if(undo)$('#undo').onclick=()=>{undo();t.hidden=true;save(200);render()}}
+
+/* ---------- Saving to the server ---------- */
+let rev=0,dirty=false,sending=false,sendTimer;
+const api=async(u,o)=>{const r=await fetch(u,{cache:'no-store',...o});if(r.status===401&&!dirty&&!sending)location.reload();return r};
+function status(m){const s=$('#net');s.textContent=m;s.hidden=!m}
+function adopt(doc){rev=doc.rev;M=clean(doc.data);render()}
+function save(wait=0){dirty=true;clearTimeout(sendTimer);sendTimer=setTimeout(send,wait)}
+async function send(){if(sending||!dirty)return;sending=true;dirty=false;const body=JSON.stringify({rev,data:M});let again=0;
+  try{const r=await api('api/mortgage',{method:'PUT',headers:{'Content-Type':'application/json'},body,keepalive:body.length<6e4});
+    if(r.status===409){const doc=await r.json();
+      if(JSON.stringify(clean(doc.data))===JSON.stringify(clean(JSON.parse(body).data)))rev=doc.rev;
+      else{dirty=false;clearTimeout(sendTimer);adopt(doc);toast('The mortgage was changed on another device, so your last change was not saved. Please make it again.',null,15000)}}
+    else if(!r.ok)throw Error(r.status);else rev=(await r.json()).rev;
+    status('')}
+  catch(e){dirty=true;again=4000;status(e.message==='401'?'Not saved yet: this device is locked. Keep this page open, unlock the budget in a new tab, and it will save by itself.':'Not saved yet: the budget server is not answering. Keep this page open, it will keep trying.')}
+  sending=false;if(dirty)save(again)}
+const busy=()=>dirty||sending||/^(INPUT|SELECT)$/.test(document.activeElement?.tagName);
+async function refresh(){if(document.hidden||busy())return;try{const r=await api('api/mortgage/rev');if(!r.ok)return;if((await r.json()).rev===rev||busy())return;const f=await api('api/mortgage');if(!f.ok)return;const doc=await f.json();if(!busy()&&doc.rev!==rev)adopt(doc)}catch(e){}}
+/* Currency and number style come from the budget's settings. */
+async function look(){try{const d=(await(await api('api/budget')).json()).data;if(d){const old=!d.pays;LOCALE=old?'en-NZ':d.locale;CURRENCY=old?'NZD':d.currency;$('#nw').textContent={F:'Fortnightly',M:'Monthly'}[d.view]||'Weekly';$$(0)}}catch(e){LOCALE=navigator.language;CURRENCY='NZD'}
+  const s=new Intl.NumberFormat(LOCALE,{style:'currency',currency:CURRENCY,currencyDisplay:'narrowSymbol'}).formatToParts(0).find(p=>p.type==='currency').value;document.documentElement.style.setProperty('--cur',JSON.stringify(s))}
+async function load(){try{await look();const r=await api('api/mortgage'),doc=await r.json();if(!r.ok)throw Error(doc.error);status('');adopt(doc);setInterval(refresh,15000)}
+  catch(e){$('#main').innerHTML='<div class="band"><div class="wrap"><h1>Can\'t open the mortgage</h1><p id="why"></p></div></div>';$('#why').textContent=/mortgage\.json/.test(e.message)?e.message:'The budget server is not answering. Trying again.';setTimeout(load,4000)}}
+addEventListener('pagehide',()=>{if(dirty){clearTimeout(sendTimer);send()}});
+addEventListener('beforeunload',e=>{if(dirty||sending)e.preventDefault()});
+document.addEventListener('visibilitychange',refresh);
+load();
+</script>
+</body></html>

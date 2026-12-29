@@ -2,7 +2,7 @@
 # Save it as docker-compose.yml. The proxy reaches the budget by container name, on port 8099.
 services:
   budget:
-    image: ghcr.io/jezzabronz/household-budget:1.1.2  # change this number to upgrade, or use latest
+    image: ghcr.io/jezzabronz/household-budget:1.1.3  # change this number to upgrade, or use latest
     container_name: ${BUDGET_CONTAINER:-household-budget}  # the name to use in the proxy's settings
     user: "${BUDGET_UID:-1000}:${BUDGET_GID:-1000}"  # must be able to write to ./data
     environment:

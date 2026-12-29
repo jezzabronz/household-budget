@@ -128,8 +128,8 @@ body{padding-bottom:104px}#toast{bottom:84px}
 nav a{flex:1;display:grid;justify-items:center;align-content:center;gap:1px;min-height:66px;font-size:0.875rem;font-weight:600;color:var(--dim);text-decoration:none;border-top:3px solid transparent}nav a:hover{color:var(--fill)}
 .hero .big{font-size:clamp(2.75rem,7vw,5.25rem)}#setup .two{align-items:start}
 @media(max-width:480px){nav button,nav a{font-size:0.75rem}nav svg{padding-inline:8px}.hero .big{font-size:clamp(2.5rem,14vw,4rem)}}
-/* Follow the phone's text size setting. */
-@supports(font:-apple-system-body){@media(pointer:coarse){html{font:-apple-system-body}}}
+/* One fixed text size: phones and browsers set to large text made the whole app look zoomed in. */
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select{font-size:max(16px,1rem)}
 .wrap{padding-left:max(18px,4vw,env(safe-area-inset-left));padding-right:max(18px,4vw,env(safe-area-inset-right))}
 nav div{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);max-width:760px}
@@ -157,7 +157,7 @@ details.opts summary{padding:12px 0;min-height:44px;border:0;font-weight:600;col
 @media(max-width:480px){.jars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .row>*,.head>*,.t>*{min-width:0}.cats .t .num,#two{white-space:normal;text-align:right}.row b,.row span,h1,h2{overflow-wrap:break-word}
 /* Computers: one page width everywhere, wider on big screens, with side margins that stop growing. */
-:root{--w:1120px}@media(min-width:1700px){:root{--w:1400px}}@media(min-width:2400px){:root{--w:1720px;font-size:112.5%}}
+:root{--w:1120px}@media(min-width:1700px){:root{--w:1400px}}@media(min-width:2400px){:root{--w:1720px;font-size:18px}}
 @media(min-width:761px){.wrap{--pad:min(4vw,36px);max-width:calc(var(--w) + 2*var(--pad));padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right))}
  #fab{right:max(18px,env(safe-area-inset-right),calc(50vw - var(--w)/2 - 86px))}}
 @media(min-width:1700px){#blist{grid-template-columns:repeat(3,minmax(0,1fr))}}

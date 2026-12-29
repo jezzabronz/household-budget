@@ -1,6 +1,6 @@
 const {chromium}=require('playwright-core'),{spawn}=require('child_process'),fs=require('fs');fs.rmSync('tmp/pin',{recursive:true,force:true});fs.mkdirSync('tmp/pin');require('./demo')('tmp/pin');
 const P=spawn('python3',['../server.py'],{env:{...process.env,BUDGET_PIN:'482913',BUDGET_NO_PASSWORD:'1',BUDGET_DATA:'tmp/pin',BUDGET_PORT:18141,BUDGET_HOST:'127.0.0.1'},stdio:'inherit'});const ok=(n,c,x='')=>console.log(c?'ok  ':'FAIL',n,x),U='http://127.0.0.1:18141/';
-(async()=>{await new Promise(r=>setTimeout(r,1000));const br=await chromium.launch({args:['--no-sandbox']});try{
+(async()=>{await require('./ready')(18141);const br=await chromium.launch({args:['--no-sandbox']});try{
 const mk=async o=>{const c=await br.newContext({locale:'en-NZ',...o}),p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>console.log('PAGEERROR',e.message));await p.goto(U);return p};
 const n=p=>p.locator('#dots i.on').count();
 const d=await mk({viewport:{width:1200,height:850}});await d.screenshot({path:'tmp/pin-desk.png'});

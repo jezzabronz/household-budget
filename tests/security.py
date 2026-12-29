@@ -21,7 +21,13 @@ def q(port,p,m='GET',d=None,h={}):
     try: x=U.urlopen(r)
     except urllib.error.HTTPError as e: x=e
     return x.status,x.read().decode(),x.headers
-P=[srv(18131,BUDGET_PIN='482913'),srv(18132,BUDGET_PASSWORD='pw'),srv(18133,BUDGET_NO_PASSWORD='1'),srv(18134),srv(18135,BUDGET_PIN='12')];time.sleep(1.2)
+P=[srv(18131,BUDGET_PIN='482913'),srv(18132,BUDGET_PASSWORD='pw'),srv(18133,BUDGET_NO_PASSWORD='1'),srv(18134),srv(18135,BUDGET_PIN='12')];
+def up(port):
+    try: return U.urlopen('http://127.0.0.1:%d/health'%port).status==200
+    except OSError: return False
+for _ in range(300):
+    if all(up(p) for p in (18131,18132,18133)) and P[3].poll() is not None and P[4].poll() is not None: break
+    time.sleep(.1)
 ok('will not start open by accident, or with a bad PIN',P[3].poll() is not None and P[4].poll() is not None)
 B={'rev':0,'data':{'items':[],'pays':[]}}
 ok('locked: no data in, out',[q(18131,p,m,d)[0] for p,m,d in[('/api/budget','GET',None),('/api/mortgage','GET',None),('/api/rev','GET',None),('/api/lock','GET',None),('/api/budget','PUT',B),('/api/pin','POST',{'new':'1111'}),('/api/logout','POST',{'x':1})]]==[401]*7)

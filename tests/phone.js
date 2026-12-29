@@ -1,6 +1,6 @@
 const {chromium}=require('playwright-core'),{spawn}=require('child_process'),fs=require('fs');fs.rmSync('tmp/mob',{recursive:true,force:true});require('./demo')('tmp/mob');{const f='tmp/mob/budget.json',d=JSON.parse(fs.readFileSync(f));d.data.holds=[{name:'Savings',amount:300},{name:'Fuel',amount:50}];fs.writeFileSync(f,JSON.stringify(d))}
 const P=spawn('python3',['../server.py'],{env:{...process.env,BUDGET_NO_PASSWORD:'1',APP_VERSION:'9.8.7',BUDGET_DATA:'tmp/mob',BUDGET_PORT:18201,BUDGET_HOST:'127.0.0.1'},stdio:'ignore'}),ok=(n,c,x='')=>console.log(c?'ok  ':'FAIL',n,c?'':x),U='http://127.0.0.1:18201/';
-(async()=>{await new Promise(r=>setTimeout(r,1000));const br=await chromium.launch({args:['--no-sandbox']});try{
+(async()=>{await require('./ready')(18201);const br=await chromium.launch({args:['--no-sandbox']});try{
 const mk=async(w,h)=>{const p=await(await br.newContext({locale:'en-NZ',viewport:{width:w,height:h},hasTouch:true,isMobile:w<900})).newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>console.log('PAGEERROR',e.message));await p.goto(U);await p.waitForSelector('#free');return p};
 const p=await mk(390,844),T=()=>p.evaluate(()=>tab),open=()=>p.evaluate(()=>dlg.open),W=()=>p.waitForTimeout(250),get=()=>JSON.parse(fs.readFileSync('tmp/mob/budget.json')).data;
 ok('five tabs on a phone',(await p.locator('#nav>*:visible').allInnerTexts()).map(x=>x.trim()).join()==='Home,Bills,Funds,Log,More');

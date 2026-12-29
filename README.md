@@ -74,6 +74,8 @@ The proxy file also opens the port at home, where someone could fake `X-Real-IP`
 2. Change the version at the end of the `image:` line in `docker-compose.yml`.
 3. Run `docker compose pull && docker compose up -d`.
 
+Or use `:latest` instead of a number. Then you skip step 2, and step 3 always gets the newest release. To go back from `:latest`, put a version number in its place.
+
 To go back, put the old version number back and do step 3 again. If the budget doesn't look right, also put back your copy of `data/`.
 
 ## What you can change
@@ -110,4 +112,4 @@ No build step: `BUDGET_NO_PASSWORD=1 python3 server.py` runs it, with data in `d
 
 Tests need Node, Python and Chromium: `npm ci && npx playwright-core install chromium && npm test`. They use a made-up household (`tests/demo.js`).
 
-To release, push a tag such as `v1.0.1`. GitHub runs the tests, then publishes the image with that version.
+To release, push a tag such as `v1.0.1`. GitHub runs the tests, then publishes the image with that version and as `latest`.

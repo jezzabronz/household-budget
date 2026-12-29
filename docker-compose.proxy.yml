@@ -1,0 +1,23 @@
+# Behind a reverse proxy (SWAG, Nginx Proxy Manager, Traefik...) that runs in Docker, for https and your own web address.
+# Save it as docker-compose.yml. The proxy reaches the budget by container name, on port 8099.
+services:
+  budget:
+    image: ghcr.io/jezzabronz/household-budget:1.1.0  # change this number to upgrade
+    container_name: ${BUDGET_CONTAINER:-household-budget}  # the name to use in the proxy's settings
+    user: "${BUDGET_UID:-1000}:${BUDGET_GID:-1000}"  # must be able to write to ./data
+    environment:
+      BUDGET_NAME: ${BUDGET_NAME:-Budget}
+      BUDGET_PIN: ${BUDGET_PIN:?set BUDGET_PIN in .env}  # first start only, then change it in Settings
+      BUDGET_TRUST_PROXY: "1"  # count wrong PINs per visitor, not for everyone together
+      TZ: ${TZ:-UTC}
+    # Also open it directly at home on http://<server>:8099. Delete these two lines to allow only the proxy.
+    ports:
+      - "${BUDGET_PORT:-8099}:8099"
+    volumes:
+      - ./data:/data  # the budget itself: back this folder up
+    restart: unless-stopped
+    networks: [proxy]
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:?set PROXY_NETWORK in .env to the network your proxy is on}

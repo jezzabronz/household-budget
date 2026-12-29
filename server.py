@@ -1,6 +1,6 @@
 """Household budget server. Standard library only.
 The budget lives in data/budget.json and the mortgage model in data/mortgage.json."""
-import base64, datetime, gzip, hashlib, hmac, html, json, os, secrets, sys, threading, time
+import base64, datetime, gzip, hashlib, hmac, html, json, os, re, secrets, sys, threading, time
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -30,6 +30,7 @@ def valid_mortgage(d):
 # Both files are made on first save. Until then the budget page shows its setup form.
 STORES = {"budget": valid_budget, "mortgage": valid_mortgage}
 NAME = os.environ.get("BUDGET_NAME") or "Budget"
+VERSION = re.sub(r"[^\w.+-]", "", os.environ.get("APP_VERSION") or "") or "dev"  # set when the image is built
 # Needed to install the app, so these are served without the PIN. None of them hold any budget data.
 STATIC = {"/" + n: k for n, k in {"icon-192.png": "image/png", "icon-512.png": "image/png", "icon-maskable.png": "image/png", "icon-apple.png": "image/png",
                                   "sw.js": "text/javascript", "offline.html": "text/html"}.items()}
@@ -63,7 +64,7 @@ def read(name):
 
 def page(name):
     with open(os.path.join(HERE, name), encoding="utf-8") as f:
-        return f.read().replace("<!--app-->", HEAD, 1).encode("utf-8")
+        return f.read().replace("<!--app-->", HEAD, 1).replace("{{version}}", VERSION, 1).encode("utf-8")
 
 
 def write(path, doc, mode=0o644):

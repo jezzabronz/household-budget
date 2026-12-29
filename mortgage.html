@@ -106,6 +106,9 @@ input,select{font-size:max(16px,1rem);font-weight:400}.money:before,.pct:after{b
 @media(max-width:760px){#nav .phone{display:grid}#nav .wide{display:none}}
 @media(max-width:480px){#nav a{font-size:min(.8125rem,16px)}#nav svg{padding-inline:8px}.card{padding:18px 16px}.loan{padding:14px 12px}#stand{overflow-x:auto}#stand table{font-size:.875rem}#stand th,#stand td{padding:8px 4px}#stand td:first-child{white-space:normal}}
 @media(max-width:900px),(pointer:coarse){input:not([type=checkbox]),select,button{min-height:44px}button.x{min-width:44px}label.tick{min-height:44px}input[type=checkbox]{width:24px;height:24px;flex:none}input[type=range]{height:44px}.fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}}
+/* Computers: one page width everywhere, wider on big screens, with side margins that stop growing. */
+:root{--w:1120px}@media(min-width:1700px){:root{--w:1400px}}@media(min-width:2400px){:root{--w:1720px;font-size:112.5%}}
+@media(min-width:761px){.wrap{--pad:min(4vw,36px);max-width:calc(var(--w) + 2*var(--pad));padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right))}.chartbox{max-width:1160px}}
 </style></head>
 <body>
 <div id="net" role="alert" hidden></div>

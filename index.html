@@ -99,7 +99,7 @@ button:hover{background:var(--soft)}button.go{background:var(--btn)}button.go:ho
 .cal em{font-style:normal;font-size:0.8125rem;font-weight:600;font-variant-numeric:tabular-nums}
 /* page headings */
 .top{background:linear-gradient(165deg,#0a4950,#0c6d6c);color:#fff;padding-block:30px 84px}.top h1{color:#fff}.top p{color:#d3ebe7;margin-top:6px}
-.top .head{margin:0}.top button.go{background:var(--sun);color:#132a2b}.under{margin-top:-56px}
+.top .head{margin:0 auto}.top button.go{background:var(--sun);color:#132a2b}.under{margin-top:-56px}
 /* jars */
 .jars{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:16px}
 .jar{display:grid;gap:12px;align-content:space-between;padding:16px}.jar.card+.jar.card{margin:0}
@@ -156,6 +156,13 @@ details.opts summary{padding:12px 0;min-height:44px;border:0;font-weight:600;col
 .jars{grid-template-columns:repeat(auto-fill,minmax(min(100%,15.5rem),1fr))}.jar .row{gap:12px}.jar .row .num{font-size:1.3125rem;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:480px){.jars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .row>*,.head>*,.t>*{min-width:0}.cats .t .num,#two{white-space:normal;text-align:right}.row b,.row span,h1,h2{overflow-wrap:break-word}
+/* Computers: one page width everywhere, wider on big screens, with side margins that stop growing. */
+:root{--w:1120px}@media(min-width:1700px){:root{--w:1400px}}@media(min-width:2400px){:root{--w:1720px;font-size:112.5%}}
+@media(min-width:761px){.wrap{--pad:min(4vw,36px);max-width:calc(var(--w) + 2*var(--pad));padding-left:max(var(--pad),env(safe-area-inset-left));padding-right:max(var(--pad),env(safe-area-inset-right))}
+ #fab{right:max(18px,env(safe-area-inset-right),calc(50vw - var(--w)/2 - 86px))}}
+@media(min-width:1700px){#blist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+nav button,nav a{line-height:1.5;padding-block:0;border:0;align-content:center;gap:1px;height:66px;box-sizing:border-box}
+.about a{color:var(--fill);font-weight:600;display:inline-flex;align-items:center;min-height:44px}
 </style></head><body>
 <main id="main"></main>
 <nav aria-label="Main"><div id="nav"></div></nav>
@@ -326,7 +333,8 @@ return`<div class="top"><div class="wrap"><h1>Settings</h1></div></div><div clas
 ${[['useCard','I use a credit card','What you owe on it is taken off what\'s free to spend.'],['buffer','Save for monthly bills over 4 weeks','Puts a little extra aside, because most months are longer than 4 weeks.'],['mortgage','Show the mortgage page','Work out when loans are paid off and what extra payments save.']].map(([k,t,h])=>`<label class="check"><input type="checkbox" data-set="${k}"${S[k]?' checked':''}><span>${t}<small>${h}</small></span></label>`).join('')}</div>
 <div class="card"><h2 style="margin-bottom:14px">${S.useCard?'Week and card':'Your week'}</h2><div class="two"><label>Week starts on<select id="bday">${DAYS.map((d,k)=>`<option value="${k}"${k===S.billingDay?' selected':''}>${d}</option>`).join('')}</select></label>${S.useCard?`<label>Credit card limit<input id="lim" inputmode="decimal" value="${S.cardLimit}"></label>`:''}</div></div>
 ${installCard()}${LOCK?.canChange?`<div class="card"><h2 style="margin-bottom:6px">PIN lock</h2><p class="dim">${LOCK.pin?'On. Each device needs the PIN to open the budget.':'Off. Anyone on your network can open the budget.'}</p><div class="foot" style="justify-content:flex-start;margin-top:12px">${LOCK.pin?`<button class="go" data-do="lockNow">Lock now</button><button data-do="pinSet">Change PIN</button>${LOCK.canTurnOff?'<button data-do="pinOff">Turn off</button>':''}`:'<button class="go" data-do="pinSet">Set a PIN</button>'}</div></div>`:''}
-<div class="card"><h2 style="margin-bottom:6px">Backup</h2><p class="dim">Changes are saved on your home server and show up on every device. It also keeps a copy from each day you make changes. Restoring a backup replaces the budget for everyone.</p><div class="foot" style="justify-content:flex-start;margin-top:12px"><button class="go" data-do="backup">Download backup</button><button data-do="restore">Restore a backup</button></div><input type="file" id="file" accept=".json,application/json" hidden></div></div></div></div>`}};
+<div class="card"><h2 style="margin-bottom:6px">Backup</h2><p class="dim">Changes are saved on your home server and show up on every device. It also keeps a copy from each day you make changes. Restoring a backup replaces the budget for everyone.</p><div class="foot" style="justify-content:flex-start;margin-top:12px"><button class="go" data-do="backup">Download backup</button><button data-do="restore">Restore a backup</button></div><input type="file" id="file" accept=".json,application/json" hidden></div><div class="card about"><h2 style="margin-bottom:6px">About</h2><p class="dim" id="ver">${/^\d/.test(VERSION)?`Version ${esc(VERSION)}`:'Development version'}</p><a href="https://github.com/jezzabronz/household-budget" target="_blank" rel="noopener noreferrer">View on GitHub</a></div></div></div></div>`}};
+const VERSION='{{version}}';
 const NAV={Home:'home',Bills:'bills',Funds:'jar',Log:'log',Weekly:'week',Settings:'set',More:'more'},UNDER=['Weekly','Settings'];
 let unfold=false;
 function paint(){const n=now(),c=calc(S,n);

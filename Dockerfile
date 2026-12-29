@@ -6,4 +6,6 @@ COPY --chmod=755 static /app/static
 USER 1000:1000
 EXPOSE 8099
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD ["python", "-c", "import os, urllib.request as u; u.urlopen('http://127.0.0.1:' + os.environ['BUDGET_PORT'] + '/health', timeout=3)"]
+ARG VERSION=dev
+ENV APP_VERSION=$VERSION
 CMD ["python", "/app/server.py"]
